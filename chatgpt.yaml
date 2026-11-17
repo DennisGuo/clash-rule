@@ -1,0 +1,107 @@
+# ============================================================================
+# ChatGPT / OpenAI 规则集（Mihomo / Clash Verge Rev rule-provider）
+# ----------------------------------------------------------------------------
+# 规则行为：classical（可混合域名、进程、正则等规则，不能用 behavior: domain）
+# 维护日期：2026-11-17
+# 数据来源：
+#   1. OpenAI 官方网络白名单（2026-11 更新）
+#      https://help.openai.com/en/articles/9247338-network-recommendations-for-chatgpt-errors-on-web-and-apps
+#   2. v2fly/domain-list-community geosite:openai
+#      https://github.com/v2fly/domain-list-community/blob/master/data/openai
+#   3. MetaCubeX/meta-rules-dat geosite:openai
+#      https://github.com/MetaCubeX/meta-rules-dat
+# 用法：配合 Clash Verge Rev「全局扩展脚本」使用，详见 README.md
+# ============================================================================
+payload:
+  # ── 核心域名：ChatGPT 网页 / API / Sora / Codex ──────────────────────────
+  # openai.com 覆盖 auth.openai.com、api.openai.com、platform.openai.com 等
+  # chatgpt.com 覆盖 ab.chatgpt.com、ws.chatgpt.com、chatgpt.com/backend-api
+  - DOMAIN-SUFFIX,openai.com
+  - DOMAIN-SUFFIX,chatgpt.com
+  - DOMAIN-SUFFIX,chat.com
+  - DOMAIN-SUFFIX,chatgpt.site
+  - DOMAIN-SUFFIX,sora.com
+  - DOMAIN-SUFFIX,oaistatic.com
+  - DOMAIN-SUFFIX,oaiusercontent.com
+  - DOMAIN-SUFFIX,oaistatsig.com
+  - DOMAIN-SUFFIX,openai.org
+  - DOMAIN-SUFFIX,crixet.com
+  - DOMAIN-SUFFIX,openaimerge.com
+  - DOMAIN,ai.com
+
+  # ── 登录 / 人机验证 / 支付 / 账号（官方白名单） ──────────────────────────
+  # auth0.openai.com、setup.auth.openai.com 已被 openai.com 覆盖，不再单列
+  - DOMAIN,challenges.cloudflare.com
+  - DOMAIN,setup.workos.com
+  - DOMAIN,forwarder.workos.com
+  - DOMAIN,frontend-apps-multi-region.workos.com
+  - DOMAIN,cdn.workos.com
+  - DOMAIN,images.workoscdn.com
+  - DOMAIN,workos.imgix.net
+  - DOMAIN,humb.apple.com
+  - DOMAIN-SUFFIX,client-api.arkoselabs.com
+  - DOMAIN,openai-api.arkoselabs.com
+  - DOMAIN-SUFFIX,stripe.com
+  - DOMAIN-SUFFIX,identrust.com
+
+  # ── 静态资源 / CDN / 存储 / 图片 ─────────────────────────────────────────
+  - DOMAIN,openai.com.cdn.cloudflare.net
+  - DOMAIN,openaiapi-site.azureedge.net
+  - DOMAIN,production-openaicom-storage.azureedge.net
+  - DOMAIN,openaicomproductionae4b.blob.core.windows.net
+  - DOMAIN,openaiassets.blob.core.windows.net
+  - DOMAIN,openaicom-api-bdcpf8c6d2e9atf6.z01.azurefd.net
+  - DOMAIN,openaicom.imgix.net
+
+  # ── 实时通道 / 语音（ChatGPT Voice 走 LiveKit，UDP 3478） ────────────────
+  # ws.chatgpt.com 已被 chatgpt.com 覆盖；以下是语音专用的 livekit 域名。
+  # 语音服务器 IP 段见 https://openai.com/chatgpt-voice.json，
+  # 需要 IP 兜底时按 README「语音模式」一节生成 IP-CIDR 规则。
+  - DOMAIN-SUFFIX,chatgpt.livekit.cloud
+  - DOMAIN-SUFFIX,host.livekit.cloud
+  - DOMAIN-SUFFIX,turn.livekit.cloud
+  # Azure Web PubSub 实时推送：主机名带随机区域/编号前缀，用正则精确匹配
+  - DOMAIN-REGEX,^chatgpt-async-webps-prod-[A-Za-z0-9-]+\.webpubsub\.azure\.com$
+
+  # ── 第三方依赖（客服 / 遥测 / 功能开关，可按需删除） ─────────────────────
+  - DOMAIN-SUFFIX,intercom.io
+  - DOMAIN-SUFFIX,intercomcdn.com
+  - DOMAIN-SUFFIX,ct.sendgrid.net
+  - DOMAIN-SUFFIX,browser-intake-datadoghq.com
+  - DOMAIN,o207216.ingest.sentry.io
+  - DOMAIN,o33249.ingest.sentry.io
+  - DOMAIN,o33249.ingest.us.sentry.io
+  - DOMAIN,api.statsig.com
+  - DOMAIN-SUFFIX,statsigapi.net
+  - DOMAIN-SUFFIX,featuregates.org
+  - DOMAIN-SUFFIX,launchdarkly.com
+  - DOMAIN-SUFFIX,segment.io
+  - DOMAIN-SUFFIX,openai.qualtrics.com
+
+  # ── 桌面客户端进程（需 TUN / 可用的进程匹配） ────────────────────────────
+  # macOS 版 ChatGPT
+  - PROCESS-NAME,ChatGPT
+  - PROCESS-NAME,ChatGPT Helper
+  - PROCESS-NAME,ChatGPT Helper (Renderer)
+  - PROCESS-NAME,ChatGPT Helper (GPU)
+  - PROCESS-NAME,ChatGPT Helper (Plugin)
+  - PROCESS-NAME,ChatGPTHelper
+  # macOS 版 ChatGPT Atlas（Chromium 内核）
+  - PROCESS-NAME,ChatGPT Atlas
+  - PROCESS-NAME,ChatGPT Atlas (Service)
+  - PROCESS-NAME,ChatGPT Atlas (Renderer)
+  - PROCESS-NAME,ChatGPT Atlas (GPU)
+  - PROCESS-NAME,ChatGPT Atlas Helper
+  - PROCESS-NAME,ChatGPT Atlas Helper (Renderer)
+  - PROCESS-NAME,ChatGPT Atlas Helper (GPU)
+  # Codex CLI / 桌面端
+  - PROCESS-NAME,Codex
+  - PROCESS-NAME,codex
+  - PROCESS-NAME,Codex Helper
+  # Windows 进程名带 .exe（macOS 上不会命中，保留无副作用）
+  - PROCESS-NAME,ChatGPT.exe
+  - PROCESS-NAME,Codex.exe
+  - PROCESS-NAME,codex.exe
+  - PROCESS-NAME,ChatGPT Atlas.exe
+  # Android 包名（PROCESS-NAME 在 Android 上匹配包名）
+  - PROCESS-NAME,com.openai.chatgpt

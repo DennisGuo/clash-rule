@@ -1,0 +1,130 @@
+# ============================================================================
+# Gemini / Google AI 规则集（Mihomo / Clash Verge Rev rule-provider）
+# ----------------------------------------------------------------------------
+# 规则行为：classical（可混合域名、进程、正则等规则，不能用 behavior: domain）
+# 维护日期：2026-11-17
+# 数据来源：
+#   1. Google Workspace 官方《Gemini App firewall settings》（2026-11-10 更新）
+#      https://knowledge.workspace.google.com/admin/generative-ai/gemini-app/gemini-app-firewall-settings
+#   2. v2fly/domain-list-community geosite:google-deepmind
+#      https://github.com/v2fly/domain-list-community/blob/master/data/google-deepmind
+#   3. MetaCubeX/meta-rules-dat geosite:google-gemini
+#      https://github.com/MetaCubeX/meta-rules-dat
+#   4. blackmatrix7/ios_rule_script Gemini（历史兼容条目）
+#
+# 注意：Gemini 会做「出口 IP 一致性」校验。若 Gemini 组与谷歌服务组用了
+# 不同节点，可能提示「流量异常 ip xxx != yyy」。最稳妥的做法是让 Gemini
+# 规则指向与谷歌服务相同的策略组/节点，详见 README.md。
+# ============================================================================
+payload:
+  # ── Gemini 网页 / App 核心 ───────────────────────────────────────────────
+  - DOMAIN-SUFFIX,gemini.google
+  - DOMAIN-SUFFIX,gemini.google.com
+  - DOMAIN-SUFFIX,gemini.gstatic.com
+  - DOMAIN-SUFFIX,bard.google.com
+  - DOMAIN-SUFFIX,generativeai.google
+
+  # ── Gemini 内部 API / 实时通道 ───────────────────────────────────────────
+  - DOMAIN,geminiweb-pa.clients.google.com
+  - DOMAIN,geminiweb-pa.clients6.google.com
+  - DOMAIN,appsgenaiserver-pa.clients.google.com
+  - DOMAIN,appsgenaiserver-pa.clients6.google.com
+  - DOMAIN,appsgenaiserver-pa.googleapis.com
+  - DOMAIN,jnn-pa.googleapis.com
+  - DOMAIN,waa-pa.clients6.google.com
+  - DOMAIN,ogads-pa.clients6.google.com
+  - DOMAIN-SUFFIX,proactivebackend-pa.googleapis.com
+
+  # ── 登录 / 账号 / 前端通用依赖（官方防火墙清单） ─────────────────────────
+  # 以下通用 Google 主机同时服务于其他 Google 产品；若订阅已有「谷歌服务」
+  # 分流，请让 Gemini 组与谷歌服务组走同一出口，避免出口分裂。
+  - DOMAIN,accounts.google.com
+  - DOMAIN,oauth2.googleapis.com
+  - DOMAIN,consent.google.com
+  - DOMAIN,ogs.google.com
+  - DOMAIN,www.google.com
+  - DOMAIN,www.googleapis.com
+  - DOMAIN,apis.google.com
+  - DOMAIN,www.gstatic.com
+  - DOMAIN,ssl.gstatic.com
+  - DOMAIN,fonts.googleapis.com
+  - DOMAIN,fonts.gstatic.com
+  - DOMAIN,lh3.google.com
+  - DOMAIN,lh3.googleusercontent.com
+  - DOMAIN,lh5.googleusercontent.com
+  - DOMAIN,i.ytimg.com
+  - DOMAIN,yt3.ggpht.com
+  - DOMAIN,maps.gstatic.com
+  - DOMAIN,maps.googleapis.com
+  - DOMAIN,streetviewpixels-pa.googleapis.com
+  - DOMAIN,optimizationguide-pa.googleapis.com
+  - DOMAIN,content-autofill.googleapis.com
+  - DOMAIN,encrypted-tbn0.gstatic.com
+  - DOMAIN,encrypted-tbn1.gstatic.com
+  - DOMAIN,encrypted-tbn2.gstatic.com
+  - DOMAIN,encrypted-tbn3.gstatic.com
+  - DOMAIN,csp.withgoogle.com
+
+  # ── Google AI Studio / Gemini API / Code Assist ──────────────────────────
+  - DOMAIN,ai.google.dev
+  - DOMAIN-SUFFIX,ai.studio
+  - DOMAIN-SUFFIX,aistudio.google.com
+  - DOMAIN-SUFFIX,makersuite.google.com
+  - DOMAIN,alkalicore-pa.clients6.google.com
+  - DOMAIN,alkalimakersuite-pa.clients6.google.com
+  - DOMAIN,webchannel-alkalimakersuite-pa.clients6.google.com
+  - DOMAIN,developerprofiles-pa.googleapis.com
+  - DOMAIN,developerprofiles-pa.clients6.google.com
+  - DOMAIN-SUFFIX,generativelanguage.googleapis.com
+  - DOMAIN-SUFFIX,geller-pa.googleapis.com
+  - DOMAIN-SUFFIX,robinfrontend-pa.googleapis.com
+  - DOMAIN,aisandbox-pa.googleapis.com
+  - DOMAIN,labstailwind.pa.googleapis.com
+  - DOMAIN-SUFFIX,aicode.googleapis.com
+  - DOMAIN-SUFFIX,aida.googleapis.com
+  # Gemini Code Assist / Gemini CLI / Cloud Code
+  - DOMAIN-SUFFIX,cloudaicompanion.googleapis.com
+  - DOMAIN-SUFFIX,cloudcode-pa.googleapis.com
+  - DOMAIN-SUFFIX,daily-cloudcode-pa.googleapis.com
+
+  # ── NotebookLM（Gemini Notebook） ────────────────────────────────────────
+  - DOMAIN-SUFFIX,notebooklm.google
+  - DOMAIN-SUFFIX,notebooklm.google.com
+  - DOMAIN-SUFFIX,notebook.google
+  - DOMAIN-SUFFIX,notebook.google.com
+  - DOMAIN,notebooklm-pa.googleapis.com
+  - DOMAIN-SUFFIX,notebooklm.googleapis.com
+
+  # ── Jules / Google Labs / Flow / Opal ────────────────────────────────────
+  - DOMAIN-SUFFIX,jules.google
+  - DOMAIN-SUFFIX,jules.google.com
+  - DOMAIN-SUFFIX,labs.google
+  - DOMAIN-SUFFIX,labs.google.com
+  - DOMAIN-SUFFIX,flow.google
+  - DOMAIN-SUFFIX,flow.google.com
+  - DOMAIN-SUFFIX,opal.google
+  - DOMAIN-SUFFIX,opal.google.com
+
+  # ── Google Antigravity ───────────────────────────────────────────────────
+  - DOMAIN-SUFFIX,antigravity.google
+  - DOMAIN-SUFFIX,antigravity.googleapis.com
+  - DOMAIN,antigravity-pa.googleapis.com
+  - DOMAIN-SUFFIX,antigravity-unleash.goog
+
+  # ── Stitch / DeepMind / Colab 集成 ───────────────────────────────────────
+  - DOMAIN-SUFFIX,stitch.withgoogle.com
+  - DOMAIN-SUFFIX,deepmind.com
+  - DOMAIN-SUFFIX,deepmind.google
+  - DOMAIN-SUFFIX,colab.research.google.com
+  - DOMAIN-SUFFIX,colab.google.com
+
+  # ── 可选：官方清单中的 YouTube / 统计 / 广告（默认不接管） ───────────────
+  # 这些主机被大量其他网站共用，默认不写入分流，避免抢占订阅自带的
+  # 去广告 / YouTube 规则。需要 Gemini 内嵌 YouTube 或完整还原官方清单时，
+  # 取消注释即可。
+  # - DOMAIN,www.youtube.com
+  # - DOMAIN,www.googletagmanager.com
+  # - DOMAIN,www.google-analytics.com
+  # - DOMAIN,static.doubleclick.net
+  # - DOMAIN,td.doubleclick.net
+  # - DOMAIN,googleads.g.doubleclick.net
