@@ -5,7 +5,7 @@
 
 - 规则集文件：[`chatgpt.yaml`](./chatgpt.yaml)、[`gemini.yaml`](./gemini.yaml)
 - 规则行为：`classical`（Mihomo / Clash Meta rule-provider）
-- 维护日期：**2026-11-17**
+- 维护日期：**2026-11-26**
 
 ---
 
@@ -32,6 +32,7 @@
 - **按 2026-11 最新请求情况维护**
   - ChatGPT：网页、API、Sora、Codex、ChatGPT Voice、ChatGPT Atlas、ChatGPT macOS / Windows / Android 客户端，以及登录、人机验证、支付、CDN、WebSocket 实时通道。
   - Gemini：Gemini 网页 / App、Gemini Live、AI Studio、Gemini API、NotebookLM、Jules、Flow（Veo）、Opal、Google Antigravity、Stitch、Gemini Code Assist / Gemini CLI、Workspace 侧边栏、DeepMind、Colab。
+  - Google 全量：搜索（含全部国家 / 地区域名）、YouTube、Gmail / Workspace、Drive、地图、Play、Android、Chrome、Google Cloud / Firebase、开发者工具等，与 Gemini 同组、同一出口。
 - **等价于旧版的 `prepend-rule-providers` + `prepend-rules`**
   - 脚本会自动注入 `rule-providers`，并把两条 `RULE-SET` 规则放到规则列表最前面。
 - **自动选择策略组**
@@ -50,11 +51,11 @@
 | 文件 | 行为 `behavior` | 覆盖内容 |
 | --- | --- | --- |
 | [`chatgpt.yaml`](./chatgpt.yaml) | `classical` | ChatGPT / OpenAI 网页与 API、Sora、Codex、ChatGPT Voice、ChatGPT Atlas、桌面客户端进程、登录验证（Cloudflare / Arkose / WorkOS）、支付（Stripe）、CDN（Azure / Cloudflare / Imgix） |
-| [`gemini.yaml`](./gemini.yaml) | `classical` | Gemini 网页 / App、Gemini Live、AI Studio、Gemini API、NotebookLM、Jules、Flow、Opal、Antigravity、Stitch、Code Assist / Gemini CLI、Workspace 侧边栏、DeepMind、Colab |
+| [`gemini.yaml`](./gemini.yaml) | `classical` | Gemini 网页 / App、Gemini Live、AI Studio、Gemini API、NotebookLM、Jules、Flow、Opal、Antigravity、Stitch、Code Assist / Gemini CLI、Workspace 侧边栏、DeepMind、Colab；以及 Google 全量服务（搜索、YouTube、Gmail / Workspace、Drive、地图、Play、Android、Chrome、Google Cloud / Firebase 等） |
 
 > ⚠️ **必须使用 `behavior: classical`**
 >
-> `chatgpt.yaml` 含 `PROCESS-NAME`、`DOMAIN-REGEX` 等混合规则，`gemini.yaml` 也统一使用同一种格式。
+> `chatgpt.yaml` 含 `PROCESS-NAME`、`DOMAIN-REGEX` 等混合规则；`gemini.yaml` 也用 `DOMAIN-REGEX` 收编 YouTube / Blogspot 的国家域名。
 > `behavior: domain` 的规则集内容必须是「裸域名」，不能写 `DOMAIN-SUFFIX,...` 这种完整规则；写错会导致整个规则集加载失败。
 
 ---
@@ -198,7 +199,8 @@ function pickGroup(config, candidates) {
 // ③ Clash Verge 全局扩展脚本入口
 function main(config) {
   const chatgptGroup = pickGroup(config, [
-    "ChatGPT", "OpenAI", "AI", "节点选择", "🚀 节点选择", "PROXY",
+    "CHATGPT", "ChatGPT", "OpenAI", "AI", "人工智能",
+    "节点选择", "🚀 节点选择", "PROXY",
   ]);
   const geminiGroup = pickGroup(config, [
     "Gemini", "Google", "谷歌服务", "AI", "节点选择", "🚀 节点选择", "PROXY",
@@ -249,7 +251,7 @@ const RULE_BASE = "https://raw.githubusercontent.com/DennisGuo/clash-rule/main/"
 
 | 规则 | 候选顺序（节选） |
 | --- | --- |
-| ChatGPT | `ChatGPT` → `OpenAI` → `AI` → `节点选择` → `🚀 节点选择` → `PROXY` |
+| ChatGPT | `CHATGPT` → `ChatGPT` → `OpenAI` → `AI` → `节点选择` → `🚀 节点选择` → `PROXY` |
 | Gemini | `Gemini` → `Google` → `谷歌服务` → `AI` → `节点选择` → `🚀 节点选择` → `PROXY` |
 
 想强制走某个组，把组名放到对应候选数组第一位，或把 `main()` 里的这一行直接换掉：
@@ -351,7 +353,29 @@ interval: 86400   // 秒，86400 = 24 小时
 | 通用 Google 依赖 | `accounts.google.com`、`oauth2.googleapis.com`、`www.gstatic.com`、`www.googleapis.com`、`apis.google.com`、`lh3/lh5.googleusercontent.com` 等 |
 
 > 通用 Google 主机（`www.google.com`、`www.gstatic.com`、`www.googleapis.com` 等）同时服务其他 Google 产品。
-> 如果你的订阅已有「谷歌服务」分流，**请让 Gemini 组和谷歌服务组使用同一出口/节点**，否则可能触发 Gemini 的「流量异常」校验。
+
+### Google 全量服务
+
+`gemini.yaml` 从 2026-11-26 起同时收编全部 Google 服务，让它们和 Gemini 走同一个策略组、同一个出口。写法以「Google 自有顶级域名 + 注册局级后缀」为主，今后新增的子域名自动覆盖。
+
+| 类别 | 主要规则 |
+| --- | --- |
+| Google 自有顶级域名 | `.google`、`.goog`、`.gle`、`.gbiz`、`.gmail`、`.youtube`、`.chrome`、`.hangout`、`.dclk`、`.guge`、`.谷歌`、`.グーグル`（只有 Google 能注册，整站收编） |
+| 搜索 / 账号 / 通用依赖 | `google.com`、`googleapis.com`、`gstatic.com`、`ggpht.com`、`googleusercontent.com`、`withgoogle.com`、`g.co`、`goo.gl`、`recaptcha.net` |
+| 搜索国家 / 地区域名 | 官方 `supported_domains` 清单全部收录，如 `google.com.hk`、`google.co.jp`、`google.com.tw`、`google.de` |
+| Gmail / Workspace / Drive | `gmail.com`、`googlemail.com`、`gsuite.com`、`docs.new`、`sheets.new`、`slides.new`、`meet.new`、`feedburner.com`、`googledrive.com` |
+| YouTube | `youtube.com`、`youtu.be`、`youtube-nocookie.com`、`googlevideo.com`、`ytimg.com`、`1e100.net`，另有一条正则覆盖全部 `youtube.*` / `youtube.com.*` 国家域名 |
+| Android / Play | `android.com`、`androidtv.com`、`googleplay.com`、`widevine.com` |
+| Chrome / 软件更新 | `chrome.com`、`chromecast.com`、`chromium.org`、`gvt1.com`、`gvt2.com`、`gvt3.com`、`gvt5.com` 等 |
+| Google Cloud / Firebase | `appspot.com`、`run.app`、`web.app`、`page.link`、`cloudfunctions.net`、`gcr.io`、`firebaseio.com`、`firebaseapp.com`、`apigee.com` |
+| 开发者工具 | `go.dev`、`golang.org`、`dart.dev`、`pub.dev`、`flutter.dev`、`bazel.build`、`amp.dev`、`web.dev` |
+| AI / 研究 | `deepmind.com`、`gemma.ai`、`tensorflow.org`、`tfhub.dev`、`kaggle.com` |
+| 地图 / 相册 / 其他 | `googlemaps.com`、`googleearth.com`、`googlephotos.com`、`blogger.com`、`blogspot.com`、`nest.com`、`fitbit.com`、`waze.com`、`waymo.com`、`abc.xyz` |
+
+> - `.app`、`.dev`、`.page`、`.nexus` 等顶级域名虽然也由 Google Registry 运营，但任何人都能注册，**没有**整站收编，只列了 Google 自己的域名。
+> - 上游 `geosite:google` 与 blackmatrix7 Google 清单里其余的 Google 旗下域名收在 `gemini.yaml` 的「其他 Google 旗下域名」一段。
+> - 两类域名默认**不接管**，放在 `gemini.yaml` 末尾的可选段里（保持注释）：① 广告 / 统计；② 中国大陆专属（`google.cn`、`googleapis.cn`、`gstatic.cn` 等）。原因见[常见问题](#为什么默认不接管-google-广告与统计域名)。
+> - 本规则集排在订阅规则之前，所以订阅自带的「谷歌服务」「YouTube」规则不会再命中这些流量。想让 YouTube 继续走订阅的流媒体组，把 `gemini.yaml` 里 YouTube 那一段删掉即可。
 
 ---
 
@@ -373,6 +397,7 @@ interval: 86400   // 秒，86400 = 24 小时
 | `chatgpt.com` | 命中 `RULE-SET`，走 ChatGPT 组 |
 | `gemini.google.com` | 命中 `RULE-SET`，走 Gemini / 谷歌服务组 |
 | `generativelanguage.googleapis.com` | 走 Gemini 组 |
+| `www.google.com.hk`、`www.youtube.com` | 走 Gemini / 谷歌服务组（Google 全量服务） |
 | `chatgpt.livekit.cloud` | 语音时出现，走 ChatGPT 组 |
 
 ### 3. 命令行验证（可选）
@@ -451,6 +476,7 @@ Arkose / Cloudflare 验证对出口敏感：
 
 Gemini 会校验它用到的 Google 域名是否走同一个出口 IP。
 
+- `gemini.yaml` 已包含全部 Google 服务域名，正常情况下 Google 流量都会先命中它。如果仍有 Google 域名走了别的组，先确认它是不是落在默认不接管的可选段里（广告 / 统计、中国大陆专属）；
 - 让 `Gemini` 组与「谷歌服务」组选择**同一节点/同一组**；
 - 或把 `pickGroup(config, [...])` 里的 `谷歌服务` 放到候选数组最前面；
 - 不要出现 `gemini.google.com` 走美国节点、`www.gstatic.com` / `accounts.google.com` 走日本节点的情况。
@@ -461,6 +487,74 @@ Gemini 会校验它用到的 Google 域名是否走同一个出口 IP。
 - 清 DNS 缓存，确认 fake-ip 没有把 Google 域名错误直连；
 - 确认节点支持 HTTP/2 或 QUIC（Gemini 对长连接较敏感）；
 - 如果只想要最小集合，可只保留 Gemini 专用主机，把通用 Google 主机交给订阅自带的「谷歌服务」规则；出现白屏时再把通用主机加回来。
+
+### Gemini 提示「Gemini isn't currently supported in your country」
+
+先分清两件事：
+
+- **`manifest.json (blocked:csp)` 可以忽略**。控制台报的是 `manifest-src 'none'`，这是 Gemini 前端自己的 CSP 配置（[已知问题](https://discuss.ai.google.dev/t/gemini-loading-a-manifest-from-https-gemini-google-com-bardchatui-manifest-json-violates-the-following-content-security-policy-directive-manifest-src-none-the-action-has-been-blocked/196589)），只影响把网页安装成 PWA，不影响对话和地区判定，也不是 Clash 规则造成的。
+- **地区提示不只看 IP**。Google 会综合账号关联地区、登录历史、Cookie、浏览器语言/时区、WebRTC/IPv6 泄漏等判断。
+
+按下面顺序排查：
+
+1. **看真实命中，而不是只看 ip.me**：在 Clash 连接日志里确认 `gemini.google.com`、`accounts.google.com`、`www.google.com`、`ogs.google.com`、`www.gstatic.com` 都命中 `RULE-SET` 且走**同一个美国节点**。如果 Gemini 走美国、Google 账号域走日本/香港，出口不一致会被判定为地区异常。
+2. **查账号关联地区**：打开 <https://policies.google.com/terms>，页面会显示当前账号的国家/地区版本。如果显示中国大陆/香港，仅换 IP 不会生效；需要到 <https://policies.google.com/country-association-form> 申请改区（有次数限制，先把网络切到目标国家），或使用地区正确的账号。
+3. **无痕/退出登录对比**：退出登录能打开、登录后提示不支持，基本是账号地区或账号历史问题；两者都不行，再查网络环境。
+4. **清 Cookie**：清空 `google.com`、`gemini.google.com` 的所有 Cookie 和缓存（选「全部时间」），或换一个全新的 Chrome Profile。旧的地区 Cookie 会持续影响判断。
+5. **对齐环境**：浏览器语言设为 English (United States) 并置顶；系统时区改成美国时区；检查 WebRTC / IPv6 是否泄漏真实地址（必要时关闭 IPv6）。
+6. **换节点**：换一个美国节点（优先非机房/住宅 IP）再试。机房 IP、频繁跨国家切换都容易触发地区限制。
+
+> 如果账号关联地区是中国大陆，Gemini 官方本身不向该地区提供服务。改区、换号请遵守 Google 服务条款。
+
+### Antigravity 登录报 TLS handshake failure / loadCodeAssist 失败
+
+现象：浏览器授权成功（日志里已经 `code_exchanged`），但 Antigravity 报：
+
+```text
+Post "https://cloudcode-pa.googleapis.com/v1internal:loadCodeAssist":
+remote error: tls: handshake failure
+```
+
+这通常不是账号问题，而是 `language_server` 到 `cloudcode-pa` 的 TLS 被代理节点改写了。
+
+1. **确认 TUN 已开**：`language_server` 是 Go 进程，不读 macOS 系统代理；只开系统代理时它会直连。TUN 下用
+   `curl -x http://127.0.0.1:7890 -sv https://cloudcode-pa.googleapis.com/ -o /dev/null` 验证。
+2. **重点看 AI 组当前节点**：`url-test` 组可能自动选中 `lite` / `直连` 这类节点，它们会改写
+   `cloudcode-pa.googleapis.com` 的 SNI；Google 返回 `upload.video.google.com` 的证书，客户端就报 handshake failure。
+3. **验证当前节点有没有改写 SNI**：
+
+   ```bash
+   echo | openssl s_client -proxy 127.0.0.1:7890 \
+     -connect cloudcode-pa.googleapis.com:443 \
+     -servername cloudcode-pa.googleapis.com -alpn h2 -tls1_2 2>&1 \
+     | grep -E "subject=|ALPN"
+   ```
+
+   正常应该看到 `cloudcode-pa.googleapis.com` 的证书（或包含它的 Google 证书）；
+   如果看到 `subject=CN = upload.video.google.com`，说明当前节点在改写 SNI，换节点。
+
+4. **把 AI 组改成手动选择**：将 `CHATGPT` / `Gemini` 组的 `type` 从 `url-test` 改成 `select`，
+   手动选 `pro-家庭宽带` / `pro-美国` 节点；或从 `url-test` 的 `proxies` 里删掉 `lite-*`、`直连-*` 节点。
+5. 如果所有节点都返回 `upload.video.google.com`，说明该机场屏蔽了 Code Assist，换机场或换支持 Google API 的节点。
+6. 换节点后先跑一次上面的 `openssl` / `curl`，TLS 正常再重试 Antigravity。
+
+> `gemini.yaml` 已包含 `cloudcode-pa.googleapis.com` 和
+> `*.cloudcode-pa.sandbox.googleapis.com`；如果连接日志里根本看不到这些域名，说明 `language_server`
+> 没有走 TUN，而不是规则没写。
+
+### 为什么默认不接管 Google 广告与统计域名？
+
+`gemini.yaml` 末尾的「可选 A」把 `doubleclick.net`、`googlesyndication.com`、`google-analytics.com`、`googletagmanager.com`、`admob.com`、`adsense.com` 等整段注释掉了。原因：
+
+- 它们属于**广告投放 / 统计 / 标签管理**，不是聊天、登录、地区判定所必需；
+- 这些域名被大量其他网站共用。规则集是**前置**的，一旦接管，会把其他网站的广告与统计请求也从订阅的「去广告 REJECT」改成走代理；
+- 不接管只影响统计 / 广告 / 嵌入内容，不影响 Gemini 对话、登录或地区判定。
+
+想让广告 / 统计域名也走 Gemini 组，把「可选 A」整段取消注释即可；只想还原 Google 官方 Gemini 防火墙清单的话，取消该段末尾那 5 条精确 `DOMAIN` 的注释就够。`google.com` / `googleapis.com` 下零星的广告主机（如 `adservice.google.com`）已被后缀规则覆盖，无法单独排除。
+
+### 为什么 google.cn、googleapis.cn 没有走 Gemini 组？
+
+这些是 Google 专供中国大陆直连的域名，上游 v2fly 规则也是单独标记（`geosite:google@cn`）、默认直连。走代理没有收益，所以放在 `gemini.yaml` 末尾的「可选 B」里，默认注释，交给订阅自带的大陆直连规则处理；需要时取消注释即可。
 
 ### 想让某个域名不经过 AI 组
 
@@ -495,7 +589,8 @@ const prependRules = [
 
 - 优先以 OpenAI / Google 官方文档为准，社区规则集作为补充；
 - 新增条目时写清楚用途和来源日期；
-- 不要把「广告 / 统计 / 通用 CDN」大量塞进 AI 组，避免抢占订阅自带的去广告和流媒体规则；
+- `gemini.yaml` 现在是 Google 全量规则集：新增 Google 域名时优先写注册局级的 `DOMAIN-SUFFIX`（如 `googleapis.com`），第三方共用的域名才用精确 `DOMAIN`；
+- 广告 / 统计与大陆专属域名继续留在 `gemini.yaml` 的可选段里，避免抢占订阅自带的去广告和大陆直连规则；
 - 定期检查 `PROCESS-NAME` 是否随客户端版本改名。
 
 ---
@@ -590,6 +685,9 @@ const prependRules = [
 - [OpenAI：Network recommendations for ChatGPT errors on web and apps](https://help.openai.com/en/articles/9247338-network-recommendations-for-chatgpt-errors-on-web-and-apps)（2026-11 更新，含 WebSocket、WorkOS、Stripe、CDN 等白名单）
 - [OpenAI：chatgpt-voice.json](https://openai.com/chatgpt-voice.json)（语音 UDP 3478 IP 段）
 - [Google Workspace：Gemini App firewall settings](https://knowledge.workspace.google.com/admin/generative-ai/gemini-app/gemini-app-firewall-settings)（2026-11-10 更新）
+- [Google：supported_domains](https://www.google.com/supported_domains)（搜索国家 / 地区域名清单）
+- [v2fly/domain-list-community：google](https://github.com/v2fly/domain-list-community/blob/master/data/google)
+- [blackmatrix7/ios_rule_script：Google](https://github.com/blackmatrix7/ios_rule_script/tree/master/rule/Clash/Google)
 - [v2fly/domain-list-community：openai](https://github.com/v2fly/domain-list-community/blob/master/data/openai)
 - [v2fly/domain-list-community：google-deepmind](https://github.com/v2fly/domain-list-community/blob/master/data/google-deepmind)
 - [MetaCubeX/meta-rules-dat：geosite](https://github.com/MetaCubeX/meta-rules-dat)
