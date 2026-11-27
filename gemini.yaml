@@ -2,7 +2,7 @@
 # Google 全量服务 + Gemini / Google AI 规则集（Mihomo / Clash Verge Rev rule-provider）
 # ----------------------------------------------------------------------------
 # 规则行为：classical（可混合域名、进程、正则等规则，不能用 behavior: domain）
-# 维护日期：2026-11-26
+# 维护日期：2026-11-27
 # 数据来源：
 #   1. Google Workspace 官方《Gemini App firewall settings》（2026-11-10 更新）
 #      https://knowledge.workspace.google.com/admin/generative-ai/gemini-app/gemini-app-firewall-settings
@@ -17,9 +17,10 @@
 #
 # 覆盖范围：Gemini / Google AI，以及 Google 全量服务——搜索（含全部国家/地区域名）、
 # YouTube、Gmail / Workspace、Drive、地图、相册、Play、Android、Chrome、
-# Google Cloud / Firebase、开发者工具、AI 研究、硬件与 Alphabet 旗下业务。
+# Google Cloud / Firebase、开发者工具、AI 研究、硬件与 Alphabet 旗下业务，
+# 以及广告 / 统计（DoubleClick、Google Analytics、Tag Manager 等）。
 # 上游清单里的域名已逐个用 NS 记录核验（2026-11-26），已失效或归属无法确认的没有收录。
-# 默认不接管的两类域名放在文件末尾的可选段：① 广告 / 统计；② 中国大陆专属。
+# 默认不接管的域名放在文件末尾的可选段：中国大陆专属。
 #
 # 注意：Gemini 会做「出口 IP 一致性」校验。若 Gemini 组与谷歌服务组用了
 # 不同节点，可能提示「流量异常 ip xxx != yyy」。本规则集已收编全部 Google 服务，
@@ -174,7 +175,7 @@ payload:
   - DOMAIN,google-ohttp-relay-safebrowsing.fastly-edge.com
 
   # ── 搜索国家/地区域名 ─────────────────────────────────────────────────────
-  # 官方 supported_domains 清单里的全部域名（google.cn 见末尾「可选 B」），另含
+  # 官方 supported_domains 清单里的全部域名（google.cn 见末尾可选段），另含
   # v2fly 收录的 google.dev / google.org 等。它们现在都会 301 跳转到 google.com，
   # 但旧书签、默认搜索引擎、账号回跳仍可能先请求 google.com.hk / google.co.jp
   # 这类域名，必须同样命中本规则集。
@@ -766,61 +767,53 @@ payload:
   - DOMAIN-SUFFIX,zukunftswerkstatt.de
   - DOMAIN-SUFFIX,zynamics.com
 
+  # ── 广告 / 统计（DoubleClick / Google Analytics / Tag Manager 等） ──────
+  # 2026-11-27 起启用。本规则集被前置在订阅规则之前，所以第三方网站上的 Google 广告
+  # 与统计请求会从订阅的「去广告 REJECT」变成走本策略组，广告可能重新出现。
+  # 它们不影响 Gemini 对话、登录或地区判定；想去掉广告时把这一整段注释掉即可。
+  # Gemini 官方防火墙清单里的 www.googletagmanager.com、www.google-analytics.com、
+  # static / td.doubleclick.net、googleads.g.doubleclick.net 已被下面的后缀覆盖。
+  - DOMAIN-SUFFIX,doubleclick.net
+  - DOMAIN-SUFFIX,doubleclick.com
+  - DOMAIN-SUFFIX,2mdn.net
+  - DOMAIN-SUFFIX,googlesyndication.com
+  - DOMAIN-SUFFIX,google-syndication.com
+  - DOMAIN-SUFFIX,googletagservices.com
+  - DOMAIN-SUFFIX,googleadservices.com
+  - DOMAIN-SUFFIX,google-analytics.com
+  - DOMAIN-SUFFIX,googletagmanager.com
+  - DOMAIN-SUFFIX,app-measurement.com
+  - DOMAIN-SUFFIX,app-measurement.net
+  - DOMAIN-SUFFIX,app-analytics-services.com
+  - DOMAIN-SUFFIX,app-analytics-services-att.com
+  - DOMAIN-SUFFIX,app-ads-services.com
+  - DOMAIN-SUFFIX,googleanalytics.com
+  - DOMAIN-SUFFIX,googleoptimize.com
+  - DOMAIN-SUFFIX,googleadapis.com
+  - DOMAIN-SUFFIX,googleads.com
+  - DOMAIN-SUFFIX,admob.com
+  - DOMAIN-SUFFIX,adsense.com
+  - DOMAIN-SUFFIX,adsensecustomsearchads.com
+  - DOMAIN-SUFFIX,adsenseformobileapps.com
+  - DOMAIN-SUFFIX,adwords.com
+  - DOMAIN-SUFFIX,adwords-community.com
+  - DOMAIN-SUFFIX,adwordsexpress.com
+  - DOMAIN-SUFFIX,googletraveladservices.com
+  - DOMAIN-SUFFIX,googleflights.net
+  - DOMAIN-SUFFIX,urchin.com
+  - DOMAIN-SUFFIX,admeld.com
+  - DOMAIN-SUFFIX,adgoogle.net
+  - DOMAIN-SUFFIX,advertisercommunity.com
+  - DOMAIN-SUFFIX,advertiserscommunity.com
+  - DOMAIN-SUFFIX,dartsearch.net
+  - DOMAIN-SUFFIX,beatthatquote.com
+  - DOMAIN-SUFFIX,financeleadsonline.com
+
   # ======================================================================
-  # 可选段（默认注释）：下面两类域名默认不接管，需要时去掉行首的「# 」即可。
+  # 可选段（默认注释）：下面的域名默认不接管，需要时去掉行首的「# 」即可。
   # ======================================================================
 
-  # ── 可选 A：广告 / 统计 ───────────────────────────────────────────────────
-  # Google Ads / AdSense / AdMob / DoubleClick / Google Analytics / Tag Manager。
-  # 默认不接管，原因：
-  #   · 本规则集被前置在订阅规则之前。一旦接管，第三方网站上的 Google 广告与
-  #     统计请求会从订阅的「去广告 REJECT」变成走代理；
-  #   · 它们只影响统计 / 广告 / 嵌入内容，不影响 Gemini 对话、登录或地区判定。
-  # google.com / googleapis.com 下零星的广告主机（如 adservice.google.com）
-  # 已被上面的后缀规则覆盖，无法单独排除。
-  # - DOMAIN-SUFFIX,doubleclick.net
-  # - DOMAIN-SUFFIX,doubleclick.com
-  # - DOMAIN-SUFFIX,2mdn.net
-  # - DOMAIN-SUFFIX,googlesyndication.com
-  # - DOMAIN-SUFFIX,google-syndication.com
-  # - DOMAIN-SUFFIX,googletagservices.com
-  # - DOMAIN-SUFFIX,googleadservices.com
-  # - DOMAIN-SUFFIX,google-analytics.com
-  # - DOMAIN-SUFFIX,googletagmanager.com
-  # - DOMAIN-SUFFIX,app-measurement.com
-  # - DOMAIN-SUFFIX,app-measurement.net
-  # - DOMAIN-SUFFIX,app-analytics-services.com
-  # - DOMAIN-SUFFIX,app-analytics-services-att.com
-  # - DOMAIN-SUFFIX,app-ads-services.com
-  # - DOMAIN-SUFFIX,googleanalytics.com
-  # - DOMAIN-SUFFIX,googleoptimize.com
-  # - DOMAIN-SUFFIX,googleadapis.com
-  # - DOMAIN-SUFFIX,googleads.com
-  # - DOMAIN-SUFFIX,admob.com
-  # - DOMAIN-SUFFIX,adsense.com
-  # - DOMAIN-SUFFIX,adsensecustomsearchads.com
-  # - DOMAIN-SUFFIX,adsenseformobileapps.com
-  # - DOMAIN-SUFFIX,adwords.com
-  # - DOMAIN-SUFFIX,adwords-community.com
-  # - DOMAIN-SUFFIX,adwordsexpress.com
-  # - DOMAIN-SUFFIX,googletraveladservices.com
-  # - DOMAIN-SUFFIX,googleflights.net
-  # - DOMAIN-SUFFIX,urchin.com
-  # - DOMAIN-SUFFIX,admeld.com
-  # - DOMAIN-SUFFIX,adgoogle.net
-  # - DOMAIN-SUFFIX,advertisercommunity.com
-  # - DOMAIN-SUFFIX,advertiserscommunity.com
-  # - DOMAIN-SUFFIX,dartsearch.net
-  # - DOMAIN-SUFFIX,beatthatquote.com
-  # - DOMAIN-SUFFIX,financeleadsonline.com
-  # 以下为 Gemini 官方防火墙清单里的统计 / 广告主机（启用上面的后缀后已被覆盖）
-  # - DOMAIN,www.googletagmanager.com
-  # - DOMAIN,www.google-analytics.com
-  # - DOMAIN,static.doubleclick.net
-  # - DOMAIN,td.doubleclick.net
-  # - DOMAIN,googleads.g.doubleclick.net
-
-  # ── 可选 B：中国大陆专属域名 ──────────────────────────────────────────────
+  # ── 可选：中国大陆专属域名 ──────────────────────────────────────────────
   # 默认不接管。这些域名由 Google 在大陆的节点提供服务，设计上就是直连使用，
   # 走代理没有收益，保持直连最稳，交给订阅自带的大陆直连规则处理即可。
   # 含 *-cn.com / *-cn.net 形式的大陆广告镜像。

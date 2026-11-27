@@ -5,7 +5,7 @@
 
 - 规则集文件：[`chatgpt.yaml`](./chatgpt.yaml)、[`gemini.yaml`](./gemini.yaml)
 - 规则行为：`classical`（Mihomo / Clash Meta rule-provider）
-- 维护日期：**2026-11-26**
+- 维护日期：**2026-11-27**
 
 ---
 
@@ -371,10 +371,12 @@ interval: 86400   // 秒，86400 = 24 小时
 | 开发者工具 | `go.dev`、`golang.org`、`dart.dev`、`pub.dev`、`flutter.dev`、`bazel.build`、`amp.dev`、`web.dev` |
 | AI / 研究 | `deepmind.com`、`gemma.ai`、`tensorflow.org`、`tfhub.dev`、`kaggle.com` |
 | 地图 / 相册 / 其他 | `googlemaps.com`、`googleearth.com`、`googlephotos.com`、`blogger.com`、`blogspot.com`、`nest.com`、`fitbit.com`、`waze.com`、`waymo.com`、`abc.xyz` |
+| 广告 / 统计 | `doubleclick.net`、`google-analytics.com`、`googletagmanager.com`、`googlesyndication.com`、`googleadservices.com`、`admob.com`、`adsense.com` 等 |
 
 > - `.app`、`.dev`、`.page`、`.nexus` 等顶级域名虽然也由 Google Registry 运营，但任何人都能注册，**没有**整站收编，只列了 Google 自己的域名。
 > - 上游 `geosite:google` 与 blackmatrix7 Google 清单里其余的 Google 旗下域名收在 `gemini.yaml` 的「其他 Google 旗下域名」一段。
-> - 两类域名默认**不接管**，放在 `gemini.yaml` 末尾的可选段里（保持注释）：① 广告 / 统计；② 中国大陆专属（`google.cn`、`googleapis.cn`、`gstatic.cn` 等）。原因见[常见问题](#为什么默认不接管-google-广告与统计域名)。
+> - 广告 / 统计域名从 2026-11-27 起也走这个组，第三方网站上的 Google 广告会因此不再被订阅的「去广告」拦截，见[常见问题](#为什么-google-广告又出现了)。
+> - 中国大陆专属域名（`google.cn`、`googleapis.cn`、`gstatic.cn` 等）默认**不接管**，放在 `gemini.yaml` 末尾的可选段里（保持注释），见[常见问题](#为什么-googlecngoogleapiscn-没有走-gemini-组)。
 > - 本规则集排在订阅规则之前，所以订阅自带的「谷歌服务」「YouTube」规则不会再命中这些流量。想让 YouTube 继续走订阅的流媒体组，把 `gemini.yaml` 里 YouTube 那一段删掉即可。
 
 ---
@@ -476,7 +478,7 @@ Arkose / Cloudflare 验证对出口敏感：
 
 Gemini 会校验它用到的 Google 域名是否走同一个出口 IP。
 
-- `gemini.yaml` 已包含全部 Google 服务域名，正常情况下 Google 流量都会先命中它。如果仍有 Google 域名走了别的组，先确认它是不是落在默认不接管的可选段里（广告 / 统计、中国大陆专属）；
+- `gemini.yaml` 已包含全部 Google 服务域名，正常情况下 Google 流量都会先命中它。如果仍有 Google 域名走了别的组，先确认它是不是落在默认不接管的可选段里（中国大陆专属）；
 - 让 `Gemini` 组与「谷歌服务」组选择**同一节点/同一组**；
 - 或把 `pickGroup(config, [...])` 里的 `谷歌服务` 放到候选数组最前面；
 - 不要出现 `gemini.google.com` 走美国节点、`www.gstatic.com` / `accounts.google.com` 走日本节点的情况。
@@ -542,15 +544,14 @@ remote error: tls: handshake failure
 > `*.cloudcode-pa.sandbox.googleapis.com`；如果连接日志里根本看不到这些域名，说明 `language_server`
 > 没有走 TUN，而不是规则没写。
 
-### 为什么默认不接管 Google 广告与统计域名？
+### 为什么 Google 广告又出现了？
 
-`gemini.yaml` 末尾的「可选 A」把 `doubleclick.net`、`googlesyndication.com`、`google-analytics.com`、`googletagmanager.com`、`admob.com`、`adsense.com` 等整段注释掉了。原因：
+`gemini.yaml` 从 2026-11-27 起接管了广告 / 统计域名：`doubleclick.net`、`googlesyndication.com`、`google-analytics.com`、`googletagmanager.com`、`admob.com`、`adsense.com` 等，让它们和其他 Google 流量走同一个出口。
 
-- 它们属于**广告投放 / 统计 / 标签管理**，不是聊天、登录、地区判定所必需；
-- 这些域名被大量其他网站共用。规则集是**前置**的，一旦接管，会把其他网站的广告与统计请求也从订阅的「去广告 REJECT」改成走代理；
-- 不接管只影响统计 / 广告 / 嵌入内容，不影响 Gemini 对话、登录或地区判定。
+- 这些域名被大量其他网站共用，而规则集是**前置**的，所以第三方网站上的 Google 广告与统计请求会从订阅的「去广告 REJECT」变成走代理；
+- 它们只影响广告 / 统计 / 嵌入内容，不影响 Gemini 对话、登录或地区判定。
 
-想让广告 / 统计域名也走 Gemini 组，把「可选 A」整段取消注释即可；只想还原 Google 官方 Gemini 防火墙清单的话，取消该段末尾那 5 条精确 `DOMAIN` 的注释就够。`google.com` / `googleapis.com` 下零星的广告主机（如 `adservice.google.com`）已被后缀规则覆盖，无法单独排除。
+想恢复去广告，把 `gemini.yaml` 里「广告 / 统计」那一段整段注释掉即可。只想放行 `www.google-analytics.com`、`www.googletagmanager.com` 这类统计脚本、继续拦截广告投放时，可以只保留统计相关后缀（`google-analytics.com`、`googletagmanager.com`、`app-measurement.com`、`googleanalytics.com` 等），把 `doubleclick.net`、`2mdn.net`、`googlesyndication.com`、`googletagservices.com`、`googleadservices.com` 注释掉。
 
 ### 为什么 google.cn、googleapis.cn 没有走 Gemini 组？
 
@@ -590,7 +591,7 @@ const prependRules = [
 - 优先以 OpenAI / Google 官方文档为准，社区规则集作为补充；
 - 新增条目时写清楚用途和来源日期；
 - `gemini.yaml` 现在是 Google 全量规则集：新增 Google 域名时优先写注册局级的 `DOMAIN-SUFFIX`（如 `googleapis.com`），第三方共用的域名才用精确 `DOMAIN`；
-- 广告 / 统计与大陆专属域名继续留在 `gemini.yaml` 的可选段里，避免抢占订阅自带的去广告和大陆直连规则；
+- 广告 / 统计域名目前是启用的，会盖过订阅自带的去广告规则；想去掉广告时把 `gemini.yaml` 里那一段注释掉。大陆专属域名继续留在可选段里；
 - 定期检查 `PROCESS-NAME` 是否随客户端版本改名。
 
 ---
