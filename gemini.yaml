@@ -817,42 +817,42 @@ payload:
   # 默认不接管。这些域名由 Google 在大陆的节点提供服务，设计上就是直连使用，
   # 走代理没有收益，保持直连最稳，交给订阅自带的大陆直连规则处理即可。
   # 含 *-cn.com / *-cn.net 形式的大陆广告镜像。
-  # - DOMAIN-SUFFIX,google.cn
-  # - DOMAIN-SUFFIX,g.cn
-  # - DOMAIN-SUFFIX,googleapis.cn
-  # - DOMAIN-SUFFIX,gstatic.cn
-  # - DOMAIN-SUFFIX,ggpht.cn
-  # - DOMAIN-SUFFIX,googlecnapps.cn
-  # - DOMAIN-SUFFIX,gstaticcnapps.cn
-  # - DOMAIN-SUFFIX,gkecnapps.cn
-  # - DOMAIN-SUFFIX,googleadsserving.cn
-  # - DOMAIN-SUFFIX,doubleclick.cn
-  # - DOMAIN-SUFFIX,265.com
-  # - DOMAIN-SUFFIX,gvt1-cn.com
-  # - DOMAIN-SUFFIX,gvt2-cn.com
-  # - DOMAIN-SUFFIX,recaptcha-cn.net
-  # - DOMAIN-SUFFIX,gonglchuangl.net
-  # - DOMAIN-SUFFIX,gongyichuangyi.net
-  # - DOMAIN-SUFFIX,qiao-cn.com
-  # - DOMAIN-SUFFIX,googleapps-cn.com
-  # - DOMAIN-SUFFIX,gstatic-cn.com
-  # - DOMAIN-SUFFIX,googleapis-cn.com
-  # - DOMAIN-SUFFIX,2mdn-cn.net
-  # - DOMAIN-SUFFIX,admob-cn.com
-  # - DOMAIN-SUFFIX,app-measurement-cn.com
-  # - DOMAIN-SUFFIX,doubleclick-cn.net
-  # - DOMAIN-SUFFIX,dartsearch-cn.net
-  # - DOMAIN-SUFFIX,google-analytics-cn.com
-  # - DOMAIN-SUFFIX,googleads-cn.com
-  # - DOMAIN-SUFFIX,googleadservices-cn.com
-  # - DOMAIN-SUFFIX,googleflights-cn.net
-  # - DOMAIN-SUFFIX,googleoptimize-cn.com
-  # - DOMAIN-SUFFIX,googlesyndication-cn.com
-  # - DOMAIN-SUFFIX,googletagmanager-cn.com
-  # - DOMAIN-SUFFIX,googletagservices-cn.com
-  # - DOMAIN-SUFFIX,googletraveladservices-cn.com
-  # - DOMAIN-SUFFIX,googlevads-cn.com
-  # - DOMAIN-SUFFIX,apps5.oingo.com
-  # - DOMAIN-SUFFIX,clickserve.cc-dt.com
-  # - DOMAIN,www.pxcc.com
-  # - DOMAIN,www.destinationurl.com
+  - DOMAIN-SUFFIX,google.cn
+  - DOMAIN-SUFFIX,g.cn
+  - DOMAIN-SUFFIX,googleapis.cn
+  - DOMAIN-SUFFIX,gstatic.cn
+  - DOMAIN-SUFFIX,ggpht.cn
+  - DOMAIN-SUFFIX,googlecnapps.cn
+  - DOMAIN-SUFFIX,gstaticcnapps.cn
+  - DOMAIN-SUFFIX,gkecnapps.cn
+  - DOMAIN-SUFFIX,googleadsserving.cn
+  - DOMAIN-SUFFIX,doubleclick.cn
+  - DOMAIN-SUFFIX,265.com
+  - DOMAIN-SUFFIX,gvt1-cn.com
+  - DOMAIN-SUFFIX,gvt2-cn.com
+  - DOMAIN-SUFFIX,recaptcha-cn.net
+  - DOMAIN-SUFFIX,gonglchuangl.net
+  - DOMAIN-SUFFIX,gongyichuangyi.net
+  - DOMAIN-SUFFIX,qiao-cn.com
+  - DOMAIN-SUFFIX,googleapps-cn.com
+  - DOMAIN-SUFFIX,gstatic-cn.com
+  - DOMAIN-SUFFIX,googleapis-cn.com
+  - DOMAIN-SUFFIX,2mdn-cn.net
+  - DOMAIN-SUFFIX,admob-cn.com
+  - DOMAIN-SUFFIX,app-measurement-cn.com
+  - DOMAIN-SUFFIX,doubleclick-cn.net
+  - DOMAIN-SUFFIX,dartsearch-cn.net
+  - DOMAIN-SUFFIX,google-analytics-cn.com
+  - DOMAIN-SUFFIX,googleads-cn.com
+  - DOMAIN-SUFFIX,googleadservices-cn.com
+  - DOMAIN-SUFFIX,googleflights-cn.net
+  - DOMAIN-SUFFIX,googleoptimize-cn.com
+  - DOMAIN-SUFFIX,googlesyndication-cn.com
+  - DOMAIN-SUFFIX,googletagmanager-cn.com
+  - DOMAIN-SUFFIX,googletagservices-cn.com
+  - DOMAIN-SUFFIX,googletraveladservices-cn.com
+  - DOMAIN-SUFFIX,googlevads-cn.com
+  - DOMAIN-SUFFIX,apps5.oingo.com
+  - DOMAIN-SUFFIX,clickserve.cc-dt.com
+  - DOMAIN,www.pxcc.com
+  - DOMAIN,www.destinationurl.com
