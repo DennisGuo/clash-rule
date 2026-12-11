@@ -53,7 +53,7 @@
 | --- | --- | --- |
 | [`chatgpt.yaml`](./chatgpt.yaml) | `classical` | ChatGPT / OpenAI 网页与 API、Sora、Codex、ChatGPT Voice、ChatGPT Atlas、桌面客户端进程、登录验证（Cloudflare / Arkose / WorkOS）、支付（Stripe）、CDN（Azure / Cloudflare / Imgix） |
 | [`gemini.yaml`](./gemini.yaml) | `classical` | Gemini 网页 / App、Gemini Live、AI Studio、Gemini API、NotebookLM、Jules、Flow、Opal、Antigravity、Stitch、Code Assist / Gemini CLI、Workspace 侧边栏、DeepMind、Colab；以及 Google 全量服务（搜索、YouTube、Gmail / Workspace、Drive、地图、Play、Android、Chrome、Google Cloud / Firebase 等） |
-| [`meta.yaml`](./meta.yaml) | `classical` | Meta Model API（`api.meta.ai`）、Muse Code 的安装脚本 / 文档 / 后台（`dev.meta.ai`）、登录（`auth.meta.com`）、订阅（`accountscenter.meta.com`）、安装包下载（`lookaside.facebook.com`）；不包含 Facebook、Instagram、WhatsApp 等 Meta 其他服务 |
+| [`meta.yaml`](./meta.yaml) | `classical` | Meta Model API（`api.meta.ai`）、Muse Code 的安装脚本 / 文档 / 后台（`dev.meta.ai`）、登录（`auth.meta.com`）、订阅（`accountscenter.meta.com`）、安装包下载（`lookaside.facebook.com`）；另含 Instagram（`instagram.com`）。不包含 Facebook、WhatsApp 等 Meta 其他服务 |
 
 > ⚠️ **必须使用 `behavior: classical`**
 >
@@ -401,7 +401,7 @@ interval: 86400   // 秒，86400 = 24 小时
 
 ### Meta Model API / Muse Code
 
-`meta.yaml` 只覆盖 Meta Model API 和 Muse Code 这一个工具链，不包含 Facebook、Instagram、WhatsApp、Threads、Quest 等 Meta 的其他服务（这些继续交给订阅自带的规则）。
+`meta.yaml` 覆盖 Meta Model API、Muse Code 和 Instagram，不包含 Facebook、WhatsApp、Threads、Quest 等 Meta 的其他服务（这些继续交给订阅自带的规则）。
 
 | 用途 | 主机 | 规则写法 |
 | --- | --- | --- |
@@ -410,6 +410,7 @@ interval: 86400   // 秒，86400 = 24 小时
 | 登录 | `auth.meta.com`（设备码接口 `/oidc/device/authorization/`，登录页 `/oauth/device/`） | `DOMAIN-SUFFIX,meta.com` |
 | 订阅 / 付款 | `accountscenter.meta.com` | 同上 |
 | 安装包下载 / 自动更新 | `lookaside.facebook.com`（各平台安装包 380–490 MB） | `DOMAIN,lookaside.facebook.com` |
+| Instagram | `instagram.com`（含 `www.`、`api.` 等子域名） | `DOMAIN-SUFFIX,instagram.com` |
 
 > - `lookaside.facebook.com` 是 `facebook.com` 下的单个主机，只做精确匹配，不会把 Facebook 其他流量带进 Meta 组。
 > - 用第三方 agent（Codex、Claude Code、OpenCode 等）接 Model API 时同样只需要 `api.meta.ai`；Muse Code 改走 Google Cloud 的模型端点时走 `gemini.yaml`。

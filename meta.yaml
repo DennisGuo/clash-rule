@@ -27,3 +27,5 @@ payload:
   # 各平台安装包（380–490 MB）和自动更新都从这里下载。
   # 它是 facebook.com 下的单个主机，只精确匹配，不接管 facebook.com 的其他流量。
   - DOMAIN,lookaside.facebook.com
+
+  - DOMAIN-SUFFIX,instagram.com
