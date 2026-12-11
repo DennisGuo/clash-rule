@@ -29,3 +29,4 @@ payload:
   - DOMAIN,lookaside.facebook.com
 
   - DOMAIN-SUFFIX,instagram.com
+  - DOMAIN-SUFFIX,facebook.com
