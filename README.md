@@ -1,11 +1,11 @@
-# Clash Verge ChatGPT / Gemini 分流规则
+# Clash Verge ChatGPT / Gemini / Meta 分流规则
 
-> 通过 **Clash Verge Rev 的「全局扩展脚本」** 注入 ChatGPT / Gemini 规则集，一次配置，对所有订阅生效。
+> 通过 **Clash Verge Rev 的「全局扩展脚本」** 注入 ChatGPT / Gemini / Meta 规则集，一次配置，对所有订阅生效。
 > 订阅更新不会覆盖规则；规则集由 Mihomo 内核每天自动拉取更新。
 
-- 规则集文件：[`chatgpt.yaml`](./chatgpt.yaml)、[`gemini.yaml`](./gemini.yaml)
+- 规则集文件：[`chatgpt.yaml`](./chatgpt.yaml)、[`gemini.yaml`](./gemini.yaml)、[`meta.yaml`](./meta.yaml)
 - 规则行为：`classical`（Mihomo / Clash Meta rule-provider）
-- 维护日期：**2026-11-27**
+- 维护日期：**2026-12-11**
 
 ---
 
@@ -32,9 +32,10 @@
 - **按 2026-11 最新请求情况维护**
   - ChatGPT：网页、API、Sora、Codex、ChatGPT Voice、ChatGPT Atlas、ChatGPT macOS / Windows / Android 客户端，以及登录、人机验证、支付、CDN、WebSocket 实时通道。
   - Gemini：Gemini 网页 / App、Gemini Live、AI Studio、Gemini API、NotebookLM、Jules、Flow（Veo）、Opal、Google Antigravity、Stitch、Gemini Code Assist / Gemini CLI、Workspace 侧边栏、DeepMind、Colab。
+  - Meta：Meta Model API（`api.meta.ai`）、Muse Code 的安装 / 更新 / 登录 / 订阅。
   - Google 全量：搜索（含全部国家 / 地区域名）、YouTube、Gmail / Workspace、Drive、地图、Play、Android、Chrome、Google Cloud / Firebase、开发者工具等，与 Gemini 同组、同一出口。
 - **等价于旧版的 `prepend-rule-providers` + `prepend-rules`**
-  - 脚本会自动注入 `rule-providers`，并把两条 `RULE-SET` 规则放到规则列表最前面。
+  - 脚本会自动注入 `rule-providers`，并把三条 `RULE-SET` 规则放到规则列表最前面。
 - **自动选择策略组**
   - 优先使用订阅里已有的 `ChatGPT` / `OpenAI` / `Gemini` / `谷歌服务` / `AI` 等策略组，找不到时回退到第一个 `select` 组。
 - **只对指定订阅生效**
@@ -52,10 +53,11 @@
 | --- | --- | --- |
 | [`chatgpt.yaml`](./chatgpt.yaml) | `classical` | ChatGPT / OpenAI 网页与 API、Sora、Codex、ChatGPT Voice、ChatGPT Atlas、桌面客户端进程、登录验证（Cloudflare / Arkose / WorkOS）、支付（Stripe）、CDN（Azure / Cloudflare / Imgix） |
 | [`gemini.yaml`](./gemini.yaml) | `classical` | Gemini 网页 / App、Gemini Live、AI Studio、Gemini API、NotebookLM、Jules、Flow、Opal、Antigravity、Stitch、Code Assist / Gemini CLI、Workspace 侧边栏、DeepMind、Colab；以及 Google 全量服务（搜索、YouTube、Gmail / Workspace、Drive、地图、Play、Android、Chrome、Google Cloud / Firebase 等） |
+| [`meta.yaml`](./meta.yaml) | `classical` | Meta Model API（`api.meta.ai`）、Muse Code 的安装脚本 / 文档 / 后台（`dev.meta.ai`）、登录（`auth.meta.com`）、订阅（`accountscenter.meta.com`）、安装包下载（`lookaside.facebook.com`）；不包含 Facebook、Instagram、WhatsApp 等 Meta 其他服务 |
 
 > ⚠️ **必须使用 `behavior: classical`**
 >
-> `chatgpt.yaml` 含 `PROCESS-NAME`、`DOMAIN-REGEX` 等混合规则；`gemini.yaml` 也用 `DOMAIN-REGEX` 收编 YouTube / Blogspot 的国家域名。
+> `chatgpt.yaml` 含 `PROCESS-NAME`、`DOMAIN-REGEX` 等混合规则；`gemini.yaml` 也用 `DOMAIN-REGEX` 收编 YouTube / Blogspot 的国家域名；`meta.yaml` 虽然只有域名规则，但写的是 `DOMAIN-SUFFIX,...` 完整格式，同样不能用 `behavior: domain`。
 > `behavior: domain` 的规则集内容必须是「裸域名」，不能写 `DOMAIN-SUFFIX,...` 这种完整规则；写错会导致整个规则集加载失败。
 
 ---
@@ -82,12 +84,13 @@ Clash Verge Rev 从 **v1.7** 开始重构了 Merge / Script：
 
 ```js
 // 等价于 prepend-rule-providers
-config["rule-providers"] = { ...config["rule-providers"], ChatGPT: {...}, Gemini: {...} };
+config["rule-providers"] = { ...config["rule-providers"], ChatGPT: {...}, Gemini: {...}, Meta: {...} };
 
 // 等价于 prepend-rules
 config.rules = [
   "RULE-SET,ChatGPT,ChatGPT",
   "RULE-SET,Gemini,Gemini",
+  "RULE-SET,Meta,Meta",
   ...config.rules,
 ];
 ```
@@ -139,10 +142,13 @@ rule-providers:
     interval: 86400
   Gemini:
     # ...
+  Meta:
+    # ...
 
 rules:
   - RULE-SET,ChatGPT,ChatGPT
   - RULE-SET,Gemini,谷歌服务
+  - RULE-SET,Meta,Meta
   # ... 订阅原有规则
 ```
 
@@ -159,11 +165,11 @@ rules:
 
 ```js
 // ============================================================
-// Clash Verge Rev 全局扩展脚本：ChatGPT / Gemini 分流
+// Clash Verge Rev 全局扩展脚本：ChatGPT / Gemini / Meta 分流
 // 规则源：https://github.com/DennisGuo/clash-rule
 // ============================================================
 
-// ① 对应 prepend-rule-providers：声明两个远程规则集
+// ① 对应 prepend-rule-providers：声明三个远程规则集
 const RULE_BASE = "https://raw.githubusercontent.com/DennisGuo/clash-rule/main/";
 
 const prependProviders = {
@@ -181,6 +187,14 @@ const prependProviders = {
     format: "yaml",
     url: RULE_BASE + "gemini.yaml",
     path: "./ruleset/clash-rule/gemini.yaml",
+    interval: 86400,
+  },
+  Meta: {
+    type: "http",
+    behavior: "classical",   // 完整规则格式，必须 classical
+    format: "yaml",
+    url: RULE_BASE + "meta.yaml",
+    path: "./ruleset/clash-rule/meta.yaml",
     interval: 86400,
   },
 };
@@ -205,11 +219,15 @@ function main(config) {
   const geminiGroup = pickGroup(config, [
     "Gemini", "Google", "谷歌服务", "AI", "节点选择", "🚀 节点选择", "PROXY",
   ]);
+  const metaGroup = pickGroup(config, [
+    "Meta", "META", "MetaAI", "Muse", "AI", "人工智能", "节点选择", "🚀 节点选择", "PROXY",
+  ]);
 
-  // 对应 prepend-rules：两条 RULE-SET 放到规则最前面
+  // 对应 prepend-rules：三条 RULE-SET 放到规则最前面
   const prependRules = [
     "RULE-SET,ChatGPT," + chatgptGroup,
     "RULE-SET,Gemini," + geminiGroup,
+    "RULE-SET,Meta," + metaGroup,
   ];
 
   // 对应 prepend-rule-providers：注入 provider（同名时以本脚本为准）
@@ -220,13 +238,13 @@ function main(config) {
 
   config.rules = prependRules.concat(config.rules || []);
 
-  console.log("[clash-rule] ChatGPT -> " + chatgptGroup + ", Gemini -> " + geminiGroup);
+  console.log("[clash-rule] ChatGPT -> " + chatgptGroup + ", Gemini -> " + geminiGroup + ", Meta -> " + metaGroup);
   return config;
 }
 ```
 
 > 脚本执行日志会出现在「全局扩展脚本」卡片或 Verge 日志里，例如：
-> `[clash-rule] ChatGPT -> ChatGPT, Gemini -> 谷歌服务`。
+> `[clash-rule] ChatGPT -> ChatGPT, Gemini -> 谷歌服务, Meta -> 节点选择`。
 > 如果出现 `-> DIRECT`，说明没找到候选策略组，请手动指定组名；
 > 如果保存后订阅直接加载失败，多半是 JavaScript 语法错误或组名不存在。
 
@@ -253,6 +271,7 @@ const RULE_BASE = "https://raw.githubusercontent.com/DennisGuo/clash-rule/main/"
 | --- | --- |
 | ChatGPT | `CHATGPT` → `ChatGPT` → `OpenAI` → `AI` → `节点选择` → `🚀 节点选择` → `PROXY` |
 | Gemini | `Gemini` → `Google` → `谷歌服务` → `AI` → `节点选择` → `🚀 节点选择` → `PROXY` |
+| Meta | `Meta` → `META` → `MetaAI` → `Muse` → `AI` → `人工智能` → `节点选择` → `🚀 节点选择` → `PROXY` |
 
 想强制走某个组，把组名放到对应候选数组第一位，或把 `main()` 里的这一行直接换掉：
 
@@ -278,13 +297,14 @@ function main(config, profileName) {
 
 ### 额外前置规则
 
-在 `prependRules` 数组里、两条 `RULE-SET` 之前加：
+在 `prependRules` 数组里、三条 `RULE-SET` 之前加：
 
 ```js
 const prependRules = [
   "DOMAIN-SUFFIX,example.com,DIRECT",
   "RULE-SET,ChatGPT," + chatgptGroup,
   "RULE-SET,Gemini," + geminiGroup,
+  "RULE-SET,Meta," + metaGroup,
 ];
 ```
 
@@ -379,6 +399,22 @@ interval: 86400   // 秒，86400 = 24 小时
 > - 中国大陆专属域名（`google.cn`、`googleapis.cn`、`gstatic.cn` 等）默认**不接管**，放在 `gemini.yaml` 末尾的可选段里（保持注释），见[常见问题](#为什么-googlecngoogleapiscn-没有走-gemini-组)。
 > - 本规则集排在订阅规则之前，所以订阅自带的「谷歌服务」「YouTube」规则不会再命中这些流量。想让 YouTube 继续走订阅的流媒体组，把 `gemini.yaml` 里 YouTube 那一段删掉即可。
 
+### Meta Model API / Muse Code
+
+`meta.yaml` 只覆盖 Meta Model API 和 Muse Code 这一个工具链，不包含 Facebook、Instagram、WhatsApp、Threads、Quest 等 Meta 的其他服务（这些继续交给订阅自带的规则）。
+
+| 用途 | 主机 | 规则写法 |
+| --- | --- | --- |
+| 模型 API | `api.meta.ai`（`https://api.meta.ai/v1`）、启动器与版本清单 `api.meta.ai/muse-code/channels/` | `DOMAIN-SUFFIX,meta.ai` |
+| 安装脚本 / 文档 / 后台 | `dev.meta.ai`（`install.sh`、`install.ps1`、API Key 与用量后台）、`research.meta.ai` | 同上 |
+| 登录 | `auth.meta.com`（设备码接口 `/oidc/device/authorization/`，登录页 `/oauth/device/`） | `DOMAIN-SUFFIX,meta.com` |
+| 订阅 / 付款 | `accountscenter.meta.com` | 同上 |
+| 安装包下载 / 自动更新 | `lookaside.facebook.com`（各平台安装包 380–490 MB） | `DOMAIN,lookaside.facebook.com` |
+
+> - `lookaside.facebook.com` 是 `facebook.com` 下的单个主机，只做精确匹配，不会把 Facebook 其他流量带进 Meta 组。
+> - 用第三方 agent（Codex、Claude Code、OpenCode 等）接 Model API 时同样只需要 `api.meta.ai`；Muse Code 改走 Google Cloud 的模型端点时走 `gemini.yaml`。
+> - 安装包体积较大，首次安装和升级时下载速度取决于 Meta 组所选节点。
+
 ---
 
 ## 验证是否生效
@@ -387,8 +423,8 @@ interval: 86400   // 秒，86400 = 24 小时
 
 订阅 → 当前配置（只读），确认：
 
-- `rule-providers` 下有 `ChatGPT`、`Gemini`；
-- `rules` 最前面有两条 `RULE-SET`。
+- `rule-providers` 下有 `ChatGPT`、`Gemini`、`Meta`；
+- `rules` 最前面有三条 `RULE-SET`。
 
 ### 2. 看连接日志
 
@@ -401,6 +437,8 @@ interval: 86400   // 秒，86400 = 24 小时
 | `generativelanguage.googleapis.com` | 走 Gemini 组 |
 | `www.google.com.hk`、`www.youtube.com` | 走 Gemini / 谷歌服务组（Google 全量服务） |
 | `chatgpt.livekit.cloud` | 语音时出现，走 ChatGPT 组 |
+| `api.meta.ai`、`dev.meta.ai` | Muse Code / Model API，走 Meta 组 |
+| `auth.meta.com`、`lookaside.facebook.com` | Muse Code 登录 / 下载安装包时出现，走 Meta 组 |
 
 ### 3. 命令行验证（可选）
 
@@ -473,6 +511,14 @@ Arkose / Cloudflare 验证对出口敏感：
 - 开启「查找进程」/ `find-process-mode: strict`；
 - 在连接日志里看真实进程名，按需在 `chatgpt.yaml` 里补充；
 - 即使进程规则不命中，Codex 访问的 `api.openai.com` / `chatgpt.com` 仍会被域名规则覆盖。
+
+### Muse Code 安装慢 / 登录卡住
+
+Muse Code 的安装、登录、请求分别落在 `meta.yaml` 的三个主机上，按现象在连接日志里对号入座：
+
+- **安装或更新没反应、下载很慢**：安装包（380–490 MB）和版本清单都从 `lookaside.facebook.com` 下载，确认它命中 `RULE-SET` 并走 Meta 组，必要时给 Meta 组换一个带宽好的节点；
+- **停在「Press Enter to open it in your browser」或登录后终端没反应**：登录接口和浏览器里的登录页都是 `auth.meta.com`，确认它走 Meta 组；
+- **请求报未授权 / 需要订阅**：模型请求发往 `api.meta.ai`。未授权时用 `muse auth set` 或 `export META_API_KEY=...` 重新配置凭证；订阅和付款在 `accountscenter.meta.com`。
 
 ### Gemini 提示「流量异常 ip xxx != yyy」
 
@@ -566,6 +612,7 @@ const prependRules = [
   "DOMAIN-SUFFIX,example.com,DIRECT",
   "RULE-SET,ChatGPT," + chatgptGroup,
   "RULE-SET,Gemini," + geminiGroup,
+  "RULE-SET,Meta," + metaGroup,
 ];
 ```
 
@@ -582,7 +629,7 @@ const prependRules = [
 
 ## 规则更新与维护
 
-1. 修改本仓库的 `chatgpt.yaml` / `gemini.yaml` 并推送；
+1. 修改本仓库的 `chatgpt.yaml` / `gemini.yaml` / `meta.yaml` 并推送；
 2. 等 Mihomo 自动更新（默认 24 小时），或在 Verge 里手动刷新规则集 / 重载配置；
 3. 使用 jsDelivr 时注意 CDN 缓存（通常十几分钟到几小时），急用可换回 raw 或加版本号。
 
@@ -617,13 +664,21 @@ prepend-rule-providers:
     url: https://raw.githubusercontent.com/DennisGuo/clash-rule/main/gemini.yaml
     path: ./ruleset/clash-rule/gemini.yaml
     interval: 86400
+  Meta:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/DennisGuo/clash-rule/main/meta.yaml
+    path: ./ruleset/clash-rule/meta.yaml
+    interval: 86400
 
 prepend-rules:
   - RULE-SET,ChatGPT,ChatGPT
   - RULE-SET,Gemini,Gemini
+  - RULE-SET,Meta,Meta
 ```
 
-> `prepend-rules` 里的策略组名必须真实存在；没有 `ChatGPT` / `Gemini` 组时，改成你的组名（如 `节点选择`）。
+> `prepend-rules` 里的策略组名必须真实存在；没有 `ChatGPT` / `Gemini` / `Meta` 组时，改成你的组名（如 `节点选择`）。
 
 v1.7+ 如果只想对单个订阅生效，也可以用订阅右键菜单的「编辑规则 → prepend」；但 `rule-providers` 的全局注入仍建议使用全局扩展脚本。
 
@@ -668,6 +723,7 @@ curl -sL https://openai.com/chatgpt-voice.json \
 const prependRules = [
   "RULE-SET,ChatGPT," + chatgptGroup,
   "RULE-SET,Gemini," + geminiGroup,
+  "RULE-SET,Meta," + metaGroup,
   "RULE-SET,ChatGPT-Voice," + chatgptGroup,
 ];
 ```
@@ -689,6 +745,8 @@ const prependRules = [
 - [Google：supported_domains](https://www.google.com/supported_domains)（搜索国家 / 地区域名清单）
 - [v2fly/domain-list-community：google](https://github.com/v2fly/domain-list-community/blob/master/data/google)
 - [blackmatrix7/ios_rule_script：Google](https://github.com/blackmatrix7/ios_rule_script/tree/master/rule/Clash/Google)
+- [Meta Model API / Muse Code 官方文档](https://dev.meta.ai/docs/muse-code)（2026-12-11 核对）
+- [Meta Muse Code 安装脚本](https://dev.meta.ai/install.sh) 与[启动器](https://api.meta.ai/muse-launcher.sh)（登录、更新、下载所用的主机均出自这里）
 - [v2fly/domain-list-community：openai](https://github.com/v2fly/domain-list-community/blob/master/data/openai)
 - [v2fly/domain-list-community：google-deepmind](https://github.com/v2fly/domain-list-community/blob/master/data/google-deepmind)
 - [MetaCubeX/meta-rules-dat：geosite](https://github.com/MetaCubeX/meta-rules-dat)

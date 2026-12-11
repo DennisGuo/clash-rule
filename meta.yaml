@@ -1,0 +1,29 @@
+# ============================================================================
+# Meta Model API / Muse Code 规则集（Mihomo / Clash Verge Rev rule-provider）
+# ----------------------------------------------------------------------------
+# 规则行为：classical（完整规则写法，不能用 behavior: domain）
+# 维护日期：2026-12-11
+# 数据来源：
+#   1. Meta Model API / Muse Code 官方文档
+#      https://dev.meta.ai/docs/muse-code
+#   2. 安装脚本 https://dev.meta.ai/install.sh 与启动器
+#      https://api.meta.ai/muse-launcher.sh（登录、更新、下载逻辑都在启动器里）
+#   3. 发布清单 https://api.meta.ai/muse-code/channels/muse-stable
+# 用法：配合 Clash Verge Rev「全局扩展脚本」使用，详见 README.md
+# ============================================================================
+payload:
+  # ── Model API / Muse Code 服务端 ──────────────────────────────────────────
+  # api.meta.ai       模型 API（https://api.meta.ai/v1）、启动器、版本与安装包清单
+  # dev.meta.ai       安装脚本（install.sh / install.ps1）、文档、账号与 API Key 后台
+  # research.meta.ai  模型卡
+  - DOMAIN-SUFFIX,meta.ai
+
+  # ── 登录 / 订阅（Meta Account）───────────────────────────────────────────
+  # auth.meta.com             设备码登录（/oidc/device/authorization/、登录页 /oauth/device/）
+  # accountscenter.meta.com   订阅与付款（Accounts Center）
+  - DOMAIN-SUFFIX,meta.com
+
+  # ── 安装包下载 ────────────────────────────────────────────────────────────
+  # 各平台安装包（380–490 MB）和自动更新都从这里下载。
+  # 它是 facebook.com 下的单个主机，只精确匹配，不接管 facebook.com 的其他流量。
+  - DOMAIN,lookaside.facebook.com
